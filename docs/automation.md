@@ -50,6 +50,12 @@ npm run check:bc -- --bc-dir ../bc-src --update
 
 結束碼：0 一致、1 有差異、2 用法或解析錯誤。
 
+## 已知限制：rollup 版本釘住
+
+`rollup` 釘在 `4.14.0`，沒有跟著 `^4.x` 浮動。原因：`rollup-plugin-typescript2`（轉譯 TypeScript 用）已多年沒有實質更新，Rollup 4.22 之後的某些版本會讓它無法正確轉譯，Rollup 核心收到未轉譯的 `.ts` 原始碼就會解析失敗（`Expected ')', got 'as'` 這類錯誤）。`npm audit` 仍會把 4.14.0 列為有風險（DOM Clobbering XSS），但這只是建置工具本身，不處理外部輸入，風險很低；已在 `security.yml` 的非阻擋檢查中留著提醒，不阻擋 CI 或部署。
+
+Dependabot 的分組已排除 `rollup`（與 `bc-stubs` 一樣），以後它的更新會是獨立 PR。**合併前務必在本機跑 `npm run build && npm run dev`**，確認新版本能正常轉譯，再更新這段說明或拿掉釘住版本。長期可考慮改用官方維護的 `@rollup/plugin-typescript` 取代 `rollup-plugin-typescript2`。
+
 ## 需要在 GitHub 設定
 
 本倉庫是 fork，有些功能 GitHub 預設不開啟：

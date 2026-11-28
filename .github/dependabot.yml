@@ -15,7 +15,8 @@ updates:
       # minor／patch 合併成一個 PR；bc-stubs（BC 型別定義）與 major 升級各自獨立，方便個別檢查。
       npm-minor-patch:
         patterns: ['*']
-        exclude-patterns: ['bc-stubs']
+        # bc-stubs：BC 型別定義，另有獨立審查節奏；rollup：釘在 4.14.0，見 package.json 旁的說明，避免重演建置毀壞。
+        exclude-patterns: ['bc-stubs', 'rollup']
         update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
