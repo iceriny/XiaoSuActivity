@@ -19,7 +19,7 @@
         "@typescript-eslint/eslint-plugin": "^8.74.0",
         "bc-stubs": "^102.0.0",
         "eslint": "^8.56.0",
-        "rollup": "4.14.0",
+        "rollup": "^4.9.6",
         "rollup-plugin-progress": "^1.1.2",
         "rollup-plugin-typescript2": "^0.36.0",
         "terser": "^5.27.0",
@@ -28,7 +28,8 @@
     "overrides": {
         "bc-stubs": {
             "socket.io-client": "^4.8.4"
-        }
+        },
+        "picomatch": "2.3.1"
     },
     "scripts": {
         "test": "node --test tools/test-startup.cjs tools/bc-compat.test.mjs",

@@ -50,19 +50,17 @@ npm run check:bc -- --bc-dir ../bc-src --update
 
 結束碼：0 一致、1 有差異、2 用法或解析錯誤。
 
-## 已排除：build 失敗曾疑似與環境有關（已修正）
+## 已修正：build 失敗的真正原因是 picomatch 2.3.2，不是程式碼寫法
 
-`main.ts` 曾在 CI 建置失敗：`for (const x of y as Type[])`——在 for-of 迴圈的來源運算式上直接做 `as` 型別轉換——在這個專案目前的 `rollup-plugin-typescript2` 版本下無法可靠轉譯，Rollup 核心會拿到未轉譯的原始 TypeScript 並報 `Expected ')', got 'as'`。
+CI 建置曾報 `Expected ')', got 'as'`（或 `Expected a semicolon`），一度懷疑是型別語法、Node 版本、作業系統或 `rollup` 版本造成，這些都已實測排除，當時改寫 `main.ts` 的型別轉換寫法也沒有解決問題。
 
-這個問題與 Node 版本、作業系統、`rollup` 版本都無關（都已實測排除）；本機建置長期正常，是因為 `rollup-plugin-typescript2` 的轉譯快取預設存在系統暫存資料夾（不在 `node_modules`，不受 `npm ci` 清除影響），一直重複使用舊的轉譯結果，從未真正重新轉譯過這個檔案；GitHub Actions 的全新環境則沒有這份快取，一律會踩到。
+**真正原因**：`npm audit fix` 把 `picomatch`（`rollup-plugin-typescript2` 判斷哪些檔案要轉譯用的 glob 比對套件）從 2.3.1 升到 2.3.2。`rollup-plugin-typescript2` 預設用 `**/*.ts+(|x)` 這個 pattern 找出要轉譯的檔案；2.3.1 比對 `src/main.ts` 是 `true`，2.3.2 之後比對結果變成 `false`。一旦比對不到，`rollup-plugin-typescript2` 就認定這個檔案不歸它處理，直接把原始 TypeScript 交給 Rollup 核心解析，第一個型別語法（`as`）就報錯。這也是為什麼不管怎麼改寫 `main.ts`、只要有型別語法就一定會失敗。
 
-已將 `src/main.ts` 內兩處「直接在 for-of 來源上做 `as` 轉型」的寫法，改成先用區域變數接住轉型結果再迭代，語意不變。若之後新增程式碼時又出現同類的 `Expected ')', got 'as'` 錯誤，用同樣方式改寫即可；長期可考慮改用官方維護的 `@rollup/plugin-typescript` 取代這個已多年未更新的套件。
+本機建置之前一直正常，是因為 `rollup-plugin-typescript2` 的轉譯快取存在系統暫存資料夾（不在 `node_modules`，不受 `npm ci`／`npm install` 清除影響），長期沿用舊的轉譯結果；GitHub Actions 的全新環境沒有這份快取，一律會踩到。
 
-## 已知限制：rollup 版本釘住
+**修法**：在 `package.json` 把 `picomatch` 固定在 `2.3.1`（見下方 overrides），讓 `npm audit fix` 不會再升上去。`npm audit` 仍會對 2.3.1 顯示警報；這個 override 會讓警報持續存在，但 `picomatch` 只在建置工具鏈的 devDependencies，不會進入發布的 `XSActivity.js`，風險有限。等 `rollup-plugin-typescript2` 或其依賴的 `@rollup/pluginutils` 更新到能相容新版 `picomatch` 後，再移除這個 override。
 
-`rollup` 釘在 `4.14.0`，沒有跟著 `^4.x` 浮動。原因：`rollup-plugin-typescript2`（轉譯 TypeScript 用）已多年沒有實質更新，Rollup 4.22 之後的某些版本會讓它無法正確轉譯，Rollup 核心收到未轉譯的 `.ts` 原始碼就會解析失敗（`Expected ')', got 'as'` 這類錯誤）。`npm audit` 仍會把 4.14.0 列為有風險（DOM Clobbering XSS），但這只是建置工具本身，不處理外部輸入，風險很低；已在 `security.yml` 的非阻擋檢查中留著提醒，不阻擋 CI 或部署。
-
-Dependabot 的分組已排除 `rollup`（與 `bc-stubs` 一樣），以後它的更新會是獨立 PR。**合併前務必在本機跑 `npm run build && npm run dev`**，確認新版本能正常轉譯，再更新這段說明或拿掉釘住版本。長期可考慮改用官方維護的 `@rollup/plugin-typescript` 取代 `rollup-plugin-typescript2`。
+另一個更乾淨但改動較大的做法：在 `rollup.config.mjs`、`rollup.dev.config.mjs` 呼叫 `typescript(...)` 時明確傳入 `include: ["**/*.ts"]`，繞開有問題的預設 pattern，不需要鎖住 `picomatch` 版本；但這份專案目前採用鎖版本的做法，尚未測過這個替代方案。
 
 ## 需要在 GitHub 設定
 
@@ -73,3 +71,4 @@ Dependabot 的分組已排除 `rollup`（與 `bc-stubs` 一樣），以後它的
 3. **Settings → Advanced Security**（或 Code security）：啟用 **Dependabot alerts**、**Dependabot security updates**；fork 的 security updates 預設是關閉的。
 4. 若 CodeQL 已啟用 Default setup，請改為 Advanced 或停用，否則與 `security.yml` 的上傳結果衝突。
 5. **在 GitHub 網頁開 PR 時**，base repository 預設會是原作者的 `iceriny/XiaoSuActivity`，請改選 `awdrrawd/XiaoSuActivity`。
+6. **Settings → General → Features**：啟用 **Issues**。`bc-compat.yml` 的 `tools/bc-compat-issue.mjs` 需要用 `gh issue` 建立／更新追蹤 issue；fork 的 Issues 功能預設是關閉的，沒開會讓這個工作流程失敗。
