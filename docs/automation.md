@@ -50,6 +50,14 @@ npm run check:bc -- --bc-dir ../bc-src --update
 
 結束碼：0 一致、1 有差異、2 用法或解析錯誤。
 
+## 已排除：build 失敗曾疑似與環境有關（已修正）
+
+`main.ts` 曾在 CI 建置失敗：`for (const x of y as Type[])`——在 for-of 迴圈的來源運算式上直接做 `as` 型別轉換——在這個專案目前的 `rollup-plugin-typescript2` 版本下無法可靠轉譯，Rollup 核心會拿到未轉譯的原始 TypeScript 並報 `Expected ')', got 'as'`。
+
+這個問題與 Node 版本、作業系統、`rollup` 版本都無關（都已實測排除）；本機建置長期正常，是因為 `rollup-plugin-typescript2` 的轉譯快取預設存在系統暫存資料夾（不在 `node_modules`，不受 `npm ci` 清除影響），一直重複使用舊的轉譯結果，從未真正重新轉譯過這個檔案；GitHub Actions 的全新環境則沒有這份快取，一律會踩到。
+
+已將 `src/main.ts` 內兩處「直接在 for-of 來源上做 `as` 轉型」的寫法，改成先用區域變數接住轉型結果再迭代，語意不變。若之後新增程式碼時又出現同類的 `Expected ')', got 'as'` 錯誤，用同樣方式改寫即可；長期可考慮改用官方維護的 `@rollup/plugin-typescript` 取代這個已多年未更新的套件。
+
 ## 已知限制：rollup 版本釘住
 
 `rollup` 釘在 `4.14.0`，沒有跟著 `^4.x` 浮動。原因：`rollup-plugin-typescript2`（轉譯 TypeScript 用）已多年沒有實質更新，Rollup 4.22 之後的某些版本會讓它無法正確轉譯，Rollup 核心收到未轉譯的 `.ts` 原始碼就會解析失敗（`Expected ')', got 'as'` 這類錯誤）。`npm audit` 仍會把 4.14.0 列為有風險（DOM Clobbering XSS），但這只是建置工具本身，不處理外部輸入，風險很低；已在 `security.yml` 的非阻擋檢查中留著提醒，不阻擋 CI 或部署。

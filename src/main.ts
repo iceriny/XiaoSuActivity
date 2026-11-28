@@ -26,9 +26,13 @@ async function initWait() {
     hookFunction('LoginResponse', 999, (args, next) => {
         const response = args[0];
         if (response && typeof response !== 'string' && typeof response.Name === 'string' && 'AccountName' in response) {
-            for (const group of AssetFemale3DCG as AssetGroupDefinition.Appearance[]) {
+            // 把型別轉換拆到迴圈外、用區域變數接住，避免 rollup-plugin-typescript2 在
+            // for-of 來源運算式上直接做 `as` 轉型時可能無法正確轉譯（曾被本機舊快取掩蓋，CI 一律重現）。
+            const groups = AssetFemale3DCG as AssetGroupDefinition.Appearance[];
+            for (const group of groups) {
                 if (group.Group === 'ClothAccessory') {
-                    for (const item of group.Asset as AssetDefinition.Appearance[]) {
+                    const items = group.Asset as AssetDefinition.Appearance[];
+                    for (const item of items) {
                         if (item.Name === "WombTattoos") {
                             item.BodyCosplay = false;
                             break;
