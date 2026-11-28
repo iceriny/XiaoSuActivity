@@ -1,0 +1,38 @@
+name: BC compatibility
+
+# 每週檢查 XSA 掛鉤／patch 的 Bondage Club 函式，是否仍與已記錄的基準（tools/bc-compat-baseline.json）一致。
+# BC 平時就會合併各種修改，正式更新約每月一次；這裡是提前預警：有差異時開一個 bc-compat issue，
+# 差異內容改變時更新並留言，差異消失後自動關閉；不會擋 PR，也不會擋部署。BC 正式更新當天可手動執行一次。
+# 步驟在共用 workflow awdrrawd/Bondage-College-Mirror/.github/workflows/reusable-bc-compat.yml：
+# 抓鏡像的 bondageclub 分支，執行 `tools/check-bc-compat.mjs --bc-dir <bc> --json --report <md>`，
+# 再把結果交給 `tools/bc-compat-issue.mjs`。兩支腳本都在本倉庫，也能在本機單獨執行（見 docs/automation.md）。
+# 可用 repository variables BC_REPO_URL / BC_REF 改用其他來源，手動執行時也能指定分支或 tag。
+on:
+  schedule:
+    - cron: '7 1 * * 1' # 週一 09:07 Asia/Taipei，避開整點排程擁擠
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 要檢查的 BC 分支或 tag（空白 = BC_REF 變數，否則用鏡像的 bondageclub 分支）
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bc-compat
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    permissions:
+      contents: read
+      issues: write
+    uses: awdrrawd/Bondage-College-Mirror/.github/workflows/reusable-bc-compat.yml@main
+    with:
+      module: XiaoSuActivity
+      bc-repo-url: ${{ vars.BC_REPO_URL }}
+      bc-ref: ${{ inputs.ref || vars.BC_REF }}
+      node-version: '24'
+      check-script: tools/check-bc-compat.mjs
+      issue-script: tools/bc-compat-issue.mjs

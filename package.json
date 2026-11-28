@@ -26,7 +26,10 @@
         "typescript": "^5.3.3"
     },
     "scripts": {
-        "test": "node --test tools/test-startup.cjs",
+        "test": "node --test tools/test-startup.cjs tools/bc-compat.test.mjs",
+        "check": "npm run check:translations && npm test && npm run build",
+        "check:translations": "node tools/validate-translations.mjs",
+        "check:bc": "node tools/check-bc-compat.mjs",
         "build": "rollup -c rollup.config.mjs",
         "dev": "rollup -c rollup.dev.config.mjs",
         "local_dev": "rollup -c rollup.local.dev.config.mjs"

@@ -1,0 +1,96 @@
+{
+  "gameVersion": "R134",
+  "commit": "fb83031046fd4f4b956ad80a62ccfcb98a327351",
+  "functions": {
+    "ActivityCheckPrerequisite": {
+      "hash": "22A1805B",
+      "file": "Scripts/Activity.js"
+    },
+    "ActivityDictionaryText": {
+      "hash": "16DE113C",
+      "file": "Scripts/Activity.js"
+    },
+    "ChatRoomClearAllElements": {
+      "hash": "054F25ED",
+      "file": "Screens/Online/ChatRoom/ChatRoom.js"
+    },
+    "ChatRoomCreateElement": {
+      "hash": "71800B69",
+      "file": "Screens/Online/ChatRoom/ChatRoom.js"
+    },
+    "ChatRoomCurrentTime": {
+      "hash": "05A44D4A",
+      "file": "Screens/Online/ChatRoom/ChatRoom.js"
+    },
+    "ChatRoomHideElements": {
+      "hash": "5FADB155",
+      "file": "Screens/Online/ChatRoom/ChatRoom.js"
+    },
+    "ChatRoomLeave": {
+      "hash": "D43FC635",
+      "file": "Screens/Online/ChatRoom/ChatRoom.js"
+    },
+    "ChatRoomMessage": {
+      "hash": "657E9417",
+      "file": "Screens/Online/ChatRoom/ChatRoom.js"
+    },
+    "ChatRoomMessageDisplay": {
+      "hash": "98AEE505",
+      "file": "Screens/Online/ChatRoom/ChatRoom.js"
+    },
+    "ChatRoomShowElements": {
+      "hash": "2901B3A1",
+      "file": "Screens/Online/ChatRoom/ChatRoom.js"
+    },
+    "ChatRoomSync": {
+      "hash": "6F5B5E1A",
+      "file": "Screens/Online/ChatRoom/ChatRoom.js"
+    },
+    "CommandParse": {
+      "hash": "7924A312",
+      "file": "Screens/Online/ChatRoom/Commands.js"
+    },
+    "DrawImageResize": {
+      "hash": "A850FD7D",
+      "file": "Scripts/Drawing.js"
+    },
+    "DrawProcessScreenFlash": {
+      "hash": "BD92919C",
+      "file": "Scripts/Drawing.js"
+    },
+    "ElementButton.CreateForActivity": {
+      "hash": "5B964743",
+      "file": "Scripts/Element.js"
+    },
+    "ElementPositionFix": {
+      "hash": "7048B849",
+      "file": "Scripts/Element.js"
+    },
+    "LoginResponse": {
+      "hash": "5777701D",
+      "file": "Screens/Character/Login/Login.js"
+    },
+    "Player.GetBlurLevel": {
+      "hash": "87C641BC",
+      "file": "Scripts/Character.js",
+      "via": "member"
+    },
+    "PreferenceGetActivityFactor": {
+      "hash": "0BD4A24C",
+      "file": "Scripts/Preference.js"
+    },
+    "ServerSend": {
+      "hash": "A9337991",
+      "file": "Scripts/Server.js"
+    },
+    "TimerProcess": {
+      "hash": "3187BC65",
+      "file": "Scripts/Timer.js"
+    },
+    "TranslationSwitchLanguage": {
+      "hash": "352C1A61",
+      "file": "Scripts/Translation.js"
+    }
+  },
+  "missing": []
+}
