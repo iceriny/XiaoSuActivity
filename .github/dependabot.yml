@@ -15,7 +15,8 @@ updates:
       # minor／patch 合併成一個 PR；bc-stubs（BC 型別定義）與 major 升級各自獨立，方便個別檢查。
       npm-minor-patch:
         patterns: ['*']
-        exclude-patterns: ['bc-stubs']
+        # bc-stubs：BC 型別定義，另有獨立審查節奏；picomatch：鎖在 2.3.1，見 docs/automation.md（2.3.2 讓 rollup-plugin-typescript2 的檔案過濾失效）。
+        exclude-patterns: ['bc-stubs', 'picomatch']
         update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
