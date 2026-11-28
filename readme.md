@@ -57,3 +57,7 @@ javascript:(()=>{fetch('https://awdrrawd.github.io/XiaoSuActivity/main/userLoad.
 不在同一頁盲目重跑。這不是完整的插件熱卸載。
 
 執行 `npm test` 驗證背景翻譯、重複載入與失敗狀態；`npm run build` 產生發布檔。
+
+## 自動化與維護
+
+CI、每週 BC 相容檢查、安全檢查與 Dependabot 的說明，以及本機檢查指令，見 [docs/automation.md](docs/automation.md)。

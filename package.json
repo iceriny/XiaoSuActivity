@@ -7,7 +7,6 @@
     "author": "XiaoSu",
     "license": "ISC",
     "dependencies": {
-        "bc-stubs": "^102.0.0",
         "bondage-club-mod-sdk": "^1.2.0",
         "fuse.js": "^7.1.0",
         "lz-string": "^1.5.0"
@@ -18,6 +17,7 @@
         "@rollup/plugin-node-resolve": "^15.2.3",
         "@rollup/plugin-terser": "^0.4.4",
         "@typescript-eslint/eslint-plugin": "^6.21.0",
+        "bc-stubs": "^102.0.0",
         "eslint": "^8.56.0",
         "rollup": "^4.9.6",
         "rollup-plugin-progress": "^1.1.2",
@@ -25,8 +25,16 @@
         "terser": "^5.27.0",
         "typescript": "^5.3.3"
     },
+    "overrides": {
+        "bc-stubs": {
+            "socket.io-client": "^4.8.4"
+        }
+    },
     "scripts": {
-        "test": "node --test tools/test-startup.cjs",
+        "test": "node --test tools/test-startup.cjs tools/bc-compat.test.mjs",
+        "check": "npm run check:translations && npm test && npm run build",
+        "check:translations": "node tools/validate-translations.mjs",
+        "check:bc": "node tools/check-bc-compat.mjs",
         "build": "rollup -c rollup.config.mjs",
         "dev": "rollup -c rollup.dev.config.mjs",
         "local_dev": "rollup -c rollup.local.dev.config.mjs"

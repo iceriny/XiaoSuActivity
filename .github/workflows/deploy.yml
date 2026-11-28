@@ -15,9 +15,15 @@ on:
 # 預設不給任何權限，每個 job 只拿自己需要的
 permissions: {}
 
+# 同一個 PR 有新提交時取消舊檢查；main 的建置與部署不中斷。
+concurrency:
+  group: xsa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # 建置（會執行 npm 依賴）時只有唯讀權限，沒有任何寫入能力
     permissions:
       contents: read
@@ -30,13 +36,18 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '22'
+          node-version: '24'
+          cache: npm
 
       # 依 lockfile 安裝，並停用依賴套件的 install/postinstall 腳本
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
-      - name: Test initialization
+      - name: Validate translations
+        run: npm run check:translations
+
+      # 初始化流程、BC 相容檢查器，以及基準是否涵蓋所有掛鉤
+      - name: Test
         run: npm test
 
       - name: Build main
@@ -66,6 +77,7 @@ jobs:
     # PR 不部署
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     concurrency:
       group: pages
       cancel-in-progress: false
