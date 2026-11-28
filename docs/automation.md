@@ -6,7 +6,7 @@
 
 | 工作流程 | 觸發 | 內容 |
 |---|---|---|
-| `deploy.yml` Deploy to GitHub Pages | PR、push `main`、手動 | Node 24、`npm ci --ignore-scripts`、翻譯檢查、`npm test`、建置正式版與測試版；只有 main 的非 PR 執行會部署 Pages（`main/`、`dev/` 合併成同一次部署）。同一個 PR 有新提交時取消舊檢查，main 不中斷 |
+| `deploy.yml` Deploy to GitHub Pages | PR、push `main`、手動 | Node 24、`npm ci --ignore-scripts`、翻譯檢查、`npm run lint`、`npm run typecheck`、`npm test`、建置正式版與測試版；只有 main 的非 PR 執行會部署 Pages（`main/`、`dev/` 合併成同一次部署）。同一個 PR 有新提交時取消舊檢查，main 不中斷 |
 | `bc-compat.yml` BC compatibility | 每週一 09:07（台北時間）、手動 | 對照[程式碼鏡像](https://github.com/awdrrawd/Bondage-College-Mirror/tree/bondageclub)檢查 XSA 掛鉤的 BC 函式，見下方 |
 | `security.yml` Security checks | PR、push `main`、每週一 10:45、手動 | `npm audit`（打包進插件的正式相依有 high 以上漏洞才失敗，開發工具只提醒）、CodeQL；PR 另有 dependency review |
 | `dependabot.yml` | 每週六 08:13（台北時間） | npm 與 GitHub Actions；minor／patch 合併成一個 PR，`bc-stubs` 與 major 升級各自獨立；新版本發布滿 7 天才提出（安全性更新不受影響） |
@@ -18,9 +18,12 @@
 | 指令 | 內容 |
 |---|---|
 | `npm run check:translations` | 7 個語系的翻譯鍵與 EN.json 一致，`{0}`、`<span>` 等佔位符與來源（TW／CN 對 CN.json，其他對 EN.json）一致 |
-| `npm test` | 初始化流程（背景翻譯、重複載入、失敗狀態）、BC 相容檢查器本身，以及基準是否恰好涵蓋目前的掛鉤 |
-| `npm run build`／`npm run dev` | 產生正式版／測試版 |
-| `npm run check` | 翻譯檢查 → 測試 → 正式版建置（與 CI 相同的主要檢查） |
+| `npm run lint` | ESLint 檢查 `src/**/*.ts` |
+| `npm run typecheck` | `tsc --noEmit --skipLibCheck` 等效的型別檢查（`skipLibCheck` 已寫在 `tsconfig.json`，略過 bc-stubs 等 `.d.ts` 的檢查） |
+| `npm test` | 初始化流程（背景翻譯、重複載入、失敗狀態）、BC 相容檢查器本身、基準是否恰好涵蓋目前的掛鉤、emoji 搜尋，以及存檔損毀時的解析容錯 |
+| `npm run build`／`npm run dev` | 產生正式版／測試版（三份 rollup 設定共用 `rollup.shared.mjs`） |
+| `npm run local_dev` | 輸出到本機 Bondage Club 的 Mod 資料夾，路徑可用環境變數 `XSA_LOCAL_DEV_OUT` 覆寫 |
+| `npm run check` | 翻譯檢查 → lint → 型別檢查 → 測試 → 正式版建置（與 CI 相同的主要檢查） |
 | `npm run check:bc -- --bc-dir <BC 原始碼>` | 本機對照一份 BC 原始碼，見下方 |
 
 ## BC 相容追蹤
@@ -58,9 +61,11 @@ CI 建置曾報 `Expected ')', got 'as'`（或 `Expected a semicolon`），一�
 
 本機建置之前一直正常，是因為 `rollup-plugin-typescript2` 的轉譯快取存在系統暫存資料夾（不在 `node_modules`，不受 `npm ci`／`npm install` 清除影響），長期沿用舊的轉譯結果；GitHub Actions 的全新環境沒有這份快取，一律會踩到。
 
-**修法**：在 `package.json` 把 `picomatch` 固定在 `2.3.1`（見下方 overrides），讓 `npm audit fix` 不會再升上去。`npm audit` 仍會對 2.3.1 顯示警報；這個 override 會讓警報持續存在，但 `picomatch` 只在建置工具鏈的 devDependencies，不會進入發布的 `XSActivity.js`，風險有限。等 `rollup-plugin-typescript2` 或其依賴的 `@rollup/pluginutils` 更新到能相容新版 `picomatch` 後，再移除這個 override。
+**修法**：在 `package.json` 的 `overrides` 只把 `rollup-plugin-typescript2` 底下 `@rollup/pluginutils` 用到的 `picomatch` 固定在 `2.3.1`，讓 `npm audit fix` 不會再把這一條升上去。範圍刻意縮小：其他套件（例如要求 `picomatch ^4` 的 `@rollup/pluginutils@5`、`tinyglobby`）仍使用各自需要的版本，不會被強制降版。`npm audit` 仍可能對 2.3.1 顯示警報，但 `picomatch` 只在建置工具鏈的 devDependencies，不會進入發布的 `XSActivity.js`，風險有限。等 `rollup-plugin-typescript2` 或其依賴的 `@rollup/pluginutils` 更新到能相容新版 `picomatch` 後，再移除這個 override。改動 override 後可用 `npm ls picomatch` 確認各套件解析到的版本。
 
 另一個更乾淨但改動較大的做法：在 `rollup.config.mjs`、`rollup.dev.config.mjs` 呼叫 `typescript(...)` 時明確傳入 `include: ["**/*.ts"]`，繞開有問題的預設 pattern，不需要鎖住 `picomatch` 版本；但這份專案目前採用鎖版本的做法，尚未測過這個替代方案。
+
+為了不讓類似問題再偽裝成語法錯誤，CI 另外獨立執行 `npm run lint` 與 `npm run typecheck`（`tsc --noEmit`），型別或語法問題會在自己的步驟顯示。
 
 ## 需要在 GitHub 設定
 

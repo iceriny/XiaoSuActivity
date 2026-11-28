@@ -1,19 +1,17 @@
 import { conDebug } from "utils";
-import { BaseModule, FullModCount } from "./BaseModule";
+import { BaseModule } from "./BaseModule";
 import { ActivityModule } from "./MActivity";
-// import { ArousalModule } from "./MArousal";
 import { ChatroomModule } from "./MChatroom";
 import { CommandsModule } from "./MCommand";
 import { DataModule } from "./MData";
 import { DrawModule } from "./MDrawModule";
 import { TimerProcessInjector } from "./MTimerProcessInjector";
 import { ChessModule } from "./MChess";
-// import { WombTattoosModule } from "./MWombTattoos";
 import { MODULES } from "./ModulesDict";
 
 export class ModuleLoader {
     public static modules: { [key: string]: BaseModule } = MODULES;
-    static mList: [BaseModule] | undefined;
+    static mList: BaseModule[] | undefined;
     public static modulesLoadCount: number = 0;
     public static modulesInitCount: number = 0;
     public static CompleteLoadingSuccessful: boolean = false;
@@ -70,8 +68,9 @@ export class ModuleLoader {
 
 
     public static CheckModulesLoaded(): boolean {
-        if (this.modulesLoadCount != FullModCount || this.modulesInitCount != this.modulesLoadCount) {
-            conDebug(`模块加载失败，模块数量不匹配，初始化数量为${this.modulesInitCount}模块加载数量为${this.modulesLoadCount}，应为${FullModCount}`);
+        const expectedCount = this.ExpectedModuleCount;
+        if (this.modulesLoadCount != expectedCount || this.modulesInitCount != this.modulesLoadCount) {
+            conDebug(`模块加载失败，模块数量不匹配，初始化数量为${this.modulesInitCount}模块加载数量为${this.modulesLoadCount}，应为${expectedCount}`);
             return false;
         }
         if (ModuleLoader.mList === undefined) {
@@ -87,6 +86,13 @@ export class ModuleLoader {
         conDebug(`模块加载完成`);
         return true;
     }// 该方法在加载模块完成之后调用，确保mList中的所有模块都已加载。
+
+    /**
+     * 应加载的模块数量：由 ModuleMap 推算（不含抽象的 Base），新增或移除模块时不必再手動同步常數。
+     */
+    public static get ExpectedModuleCount(): number {
+        return Object.keys(ModuleLoader.ModuleMap).filter((name) => name !== "Base").length;
+    }
 
     /**
      * 将模块添加到模块数组中
@@ -127,12 +133,6 @@ export class ModuleLoader {
         ChessModule: () => {
             this.pushToModules(new ChessModule('ChessModule'));
         },
-        // ArousalModule: () => {
-        //     this.pushToModules(new ArousalModule());
-        // },
-        // WombTattoosModule: () => {
-        //     this.pushToModules(new WombTattoosModule());
-        // }
     }
 
 

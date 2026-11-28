@@ -2,6 +2,7 @@ import { SendLocalMessage, hookFunction, sendLastChangeLog } from "utils";
 import { BaseModule } from "./BaseModule";
 import { CSShref } from "utils";
 import { Localization as L } from "localization";
+import { parseStoredData } from "../storedData";
 
 
 export const PlayerStorage = () => Player.XSA;
@@ -103,9 +104,15 @@ export class DataModule extends BaseModule {
      */
     public static allDataTake() {
         // 处理XSASettingAndData的获取 从ExtensionStorage获取数据
-        if (ExtensionStorage()) {
-            // 处理XSASettingAndData的获取 从ExtensionStorage获取数据
-            Player.XSA = JSON.parse(LZString.decompressFromBase64(ExtensionStorage()) ?? '') as XSASettingAndData
+        // 存档损毁时 parseStoredData 返回 null，退回默认数据，不让整个 mod 加载失败
+        const stored = ExtensionStorage()
+            ? parseStoredData(LZString.decompressFromBase64(ExtensionStorage()))
+            : null;
+        if (ExtensionStorage() && !stored) {
+            console.warn("XiaoSuActivity: stored data could not be parsed; falling back to defaults.");
+        }
+        if (stored) {
+            Player.XSA = stored as unknown as XSASettingAndData
             // 如果没有获取到数据则读取默认数据
             const afterVersion = Player.XSA.version;
             if (afterVersion !== XSActivity_VERSION) {
@@ -129,8 +136,8 @@ export class DataModule extends BaseModule {
             // 如果没有定义ExtensionStorage 则读取默认数据
             Player.XSA = {
                 version: XSActivity_VERSION,
-                data: this.DefaultData,
-                settings: this.DefaultSetting
+                data: { ...this.DefaultData },
+                settings: { ...this.DefaultSetting }
             }
             this.IsModUpDate = 1;
         }

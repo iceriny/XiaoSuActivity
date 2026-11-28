@@ -29,11 +29,17 @@
         "bc-stubs": {
             "socket.io-client": "^4.8.4"
         },
-        "picomatch": "2.3.1"
+        "rollup-plugin-typescript2": {
+            "@rollup/pluginutils": {
+                "picomatch": "2.3.1"
+            }
+        }
     },
     "scripts": {
-        "test": "node --test tools/test-startup.cjs tools/bc-compat.test.mjs",
-        "check": "npm run check:translations && npm test && npm run build",
+        "test": "node --test tools/test-startup.cjs tools/bc-compat.test.mjs tools/emoji-search.test.mjs tools/stored-data.test.mjs",
+        "lint": "eslint \"src/**/*.ts\"",
+        "typecheck": "tsc --noEmit",
+        "check": "npm run check:translations && npm run lint && npm run typecheck && npm test && npm run build",
         "check:translations": "node tools/validate-translations.mjs",
         "check:bc": "node tools/check-bc-compat.mjs",
         "build": "rollup -c rollup.config.mjs",

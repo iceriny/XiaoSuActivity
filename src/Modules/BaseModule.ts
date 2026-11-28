@@ -1,11 +1,5 @@
 
 /**
- * 完整模块数量
- */
-export const FullModCount = 7; //8
-
-
-/**
  * 模块的基础抽象类
  */
 export abstract class BaseModule {

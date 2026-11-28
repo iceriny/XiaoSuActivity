@@ -78,7 +78,7 @@ export class TimerProcessInjector extends BaseModule {
             for (const c of this.processInjectionSequence) {
 
                 // 初始化计时器
-                if (this.TimerLastCycleCallSet[c.name].timerLastCycleCall == -1) this.TimerLastCycleCallSet[c.name].timerLastCycleCall == currentTime;
+                if (this.TimerLastCycleCallSet[c.name].timerLastCycleCall == -1) this.TimerLastCycleCallSet[c.name].timerLastCycleCall = currentTime;
 
                 // 判定前置条件 && 时间间隔已到
                 if (c.preconditions() && this.TimerLastCycleCallSet[c.name].timerLastCycleCall + this.TimerLastCycleCallSet[c.name].timeInterval <= currentTime) {

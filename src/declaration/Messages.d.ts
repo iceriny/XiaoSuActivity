@@ -226,7 +226,7 @@ interface ServerInfoMessage {
 
 type ServerForceDisconnectMessage = "ErrorRateLimited" | "ErrorDuplicatedLogin";
 
-interface ServerAccountUpdateRequest extends Partial<ServerAccountData> {}
+type ServerAccountUpdateRequest = Partial<ServerAccountData>;
 
 interface ServerAccountUpdateEmailRequest {
 	EmailOld: string;
@@ -366,7 +366,7 @@ interface ServerChatRoomSearchData {
 
 type ServerChatRoomSearchResultResponse = ServerChatRoomSearchData[];
 
-interface ServerChatRoomCreateRequest extends ServerChatRoomSettings {}
+type ServerChatRoomCreateRequest = ServerChatRoomSettings;
 
 type ServerChatRoomCreateResponse = "AccountError" | "RoomAlreadyExist" | "InvalidRoomData" | "ChatRoomCreated";
 

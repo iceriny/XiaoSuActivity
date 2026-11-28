@@ -18,7 +18,8 @@
         "noImplicitReturns": true,
         "noUnusedLocals": false,
         "esModuleInterop": true,
-        "resolveJsonModule": true
+        "resolveJsonModule": true,
+        "skipLibCheck": true
     },
     "include": [
         "./node_modules/bc-stubs/bc/**/*.d.ts",

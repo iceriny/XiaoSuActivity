@@ -12,7 +12,6 @@ import {
     timeRange,
 } from "utils";
 import { Localization as L } from "localization";
-import { Emoji } from "./Emoji";
 import { DataModule, PlayerStorage } from "./MData";
 
 export class ChatroomModule extends BaseModule {
@@ -1173,7 +1172,6 @@ export class ChatroomModule extends BaseModule {
 
     // VV Emoji相关方法 VV //
     private static EmojiMenu: HTMLDivElement | null = null;
-    private static Emoji: Emoji | null = null;
     private static emojiWorker: Promise<Worker> | null = null;
 
     private static getEmojiMenu(): HTMLDivElement {

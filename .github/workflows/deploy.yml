@@ -46,6 +46,14 @@ jobs:
       - name: Validate translations
         run: npm run check:translations
 
+      # 型別檢查與 lint 獨立成步驟：rollup-plugin-typescript2 出問題時（例如 picomatch 事件）
+      # 不會再偽裝成語法錯誤，能直接看到真正原因。
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
       # 初始化流程、BC 相容檢查器，以及基準是否涵蓋所有掛鉤
       - name: Test
         run: npm test
