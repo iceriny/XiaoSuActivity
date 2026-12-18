@@ -1,9 +1,9 @@
 {
-  "gameVersion": "R134",
-  "commit": "fb83031046fd4f4b956ad80a62ccfcb98a327351",
+  "gameVersion": "R135",
+  "commit": "f6f108d78bc0b7e5d214cf5dd9708e1062a16920",
   "functions": {
     "ActivityCheckPrerequisite": {
-      "hash": "22A1805B",
+      "hash": "18624B00",
       "file": "Scripts/Activity.js"
     },
     "ActivityDictionaryText": {
@@ -35,7 +35,7 @@
       "file": "Screens/Online/ChatRoom/ChatRoom.js"
     },
     "ChatRoomMessageDisplay": {
-      "hash": "98AEE505",
+      "hash": "A06CD1B1",
       "file": "Screens/Online/ChatRoom/ChatRoom.js"
     },
     "ChatRoomShowElements": {

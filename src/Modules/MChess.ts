@@ -1,6 +1,7 @@
 import { hookFunction } from "utils";
 import { BaseModule } from "./BaseModule";
 import { Localization as L } from "localization";
+import { isChessPayload } from "chessPayload";
 
 
 export class ChessModule extends BaseModule {
@@ -9,9 +10,11 @@ export class ChessModule extends BaseModule {
             const data = args[0] as ServerChatRoomMessage;
 
             if (typeof data === 'object') {
-                if (data.Content === 'XSA_Chess' && data.Dictionary) {
+                if (data.Content === 'XSA_Chess' && Array.isArray(data.Dictionary)) {
                     // 拦截XSA_Chess消息
-                    const CheckerInfo = data.Dictionary[0] as ChessDictionaryEntry;
+                    const CheckerInfo: unknown = data.Dictionary[0];
+                    // 格式不符的棋局直接丟棄，不渲染也不往下傳
+                    if (!isChessPayload(CheckerInfo)) return;
                     if (CheckerInfo.sender === Player.MemberNumber) return;
                     this.ShowChessboard(CheckerInfo, data.Sender ?? 0);
                     return;
@@ -96,7 +99,7 @@ export class ChessModule extends BaseModule {
             const sendButton: HTMLButtonElement = document.createElement('button');
             sendButton.className = 'ChatMessageButton';
 
-            sendButton.innerHTML = L.get("Chess", "button.send");
+            sendButton.textContent = L.get("Chess", "button.send");
             sendButton.addEventListener('click', () => {
                 // 点击后禁用交互
                 chess.Disable = true;
@@ -248,7 +251,7 @@ export class Chess {
         title.className = 'chessTitle';
         const playerSymbol = L.get("Chess", "symbol.player")
 
-        title.innerHTML =
+        title.textContent =
         `|---${playerSymbol}1: ${this.player1Name} 🆚 ${playerSymbol}2: ${this.player2Name}---|---${L.get("Chess","symbol.round")}: ${this.Round}---|`;
 
         main.appendChild(title);

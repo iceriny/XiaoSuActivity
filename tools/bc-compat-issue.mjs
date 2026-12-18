@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 移植自 BC-Responsive 的 scripts/bc-compat-issue.mjs，只改了指令路徑（tools/）。
 // Keeps one `bc-compat` tracking issue in step with the result of check-bc-compat.mjs --json:
-//   - drift and no open issue:        create it.
+//   - drift and no open issue:        create it, unless someone closed one with the same signature.
 //   - drift that differs from before: update the body and comment (a comment is what notifies people).
 //   - drift identical to before:      do nothing, so nobody is pinged twice for the same thing.
 //   - no drift and an open issue:     comment and close it.
@@ -25,17 +25,22 @@ export function summarize(report) {
   const stale = [...(report.stale ?? [])].sort();
   const problems = missing.length + changed.length + added.length + stale.length;
   const sig = createHash('sha1')
-    .update(JSON.stringify([missing, changed, added, stale]))
+    // 基準 commit 一併列入：更新基準後，即使差異清單相同也視為新的差異
+    .update(JSON.stringify([report.baselineCommit ?? '', missing, changed, added, stale]))
     .digest('hex')
     .slice(0, 12);
   return { missing, changed, added, stale, problems, sig };
 }
 
 /** What to do given the summary and the currently open `bc-compat` issues ({ number, body }). */
-export function plan(summary, openIssues) {
+export function plan(summary, openIssues, closedIssues = []) {
   const [existing] = openIssues;
   if (summary.problems) {
-    if (!existing) return { action: 'create' };
+    if (!existing) {
+      // 每 3 小時檢查一次：人工關閉過的相同差異不再重開。
+      const dismissed = closedIssues.some((issue) => SIGNATURE.exec(issue.body ?? '')?.[1] === summary.sig);
+      return { action: dismissed ? 'dismissed' : 'create' };
+    }
     if (SIGNATURE.exec(existing.body ?? '')?.[1] === summary.sig) return { action: 'unchanged' };
     return { action: 'update', number: existing.number };
   }
@@ -50,7 +55,7 @@ export function buildBody({ project, report, summary, detail = '', runUrl = '' }
     ? `\n<details><summary>完整報告</summary>\n\n\`\`\`text\n${detail}\n\`\`\`\n\n</details>\n`
     : '';
   return `<!-- bc-compat-sig:${summary.sig} -->
-每週檢查發現 ${project} 掛鉤的 Bondage Club 函式與基準不同（BC 版本 **${report.gameVersion ?? 'unknown'}**，共 ${summary.problems} 項）。
+定期檢查發現 ${project} 掛鉤的 Bondage Club 函式與基準不同（BC 版本 **${report.gameVersion ?? 'unknown'}**，共 ${summary.problems} 項）。
 ${section('找不到被掛鉤的函式（掛鉤會安裝失敗）', summary.missing)}${section('BC 函式內容自基準後有變動（請檢視掛鉤行為）', summary.changed)}${section('已掛鉤但基準尚未收錄', summary.added)}${section(`基準有、${project} 已不再掛鉤`, summary.stale)}
 請對照 BC 原始碼確認掛鉤行為，必要時調整程式；確認後在本機執行下列指令更新基準並提交：
 
@@ -58,7 +63,7 @@ ${section('找不到被掛鉤的函式（掛鉤會安裝失敗）', summary.miss
 node tools/check-bc-compat.mjs --bc-dir <BC 原始碼資料夾> --update
 \`\`\`
 ${full}
-> 此議題由每週檢查自動維護：差異內容改變時更新內文並留言，差異全部消失後自動關閉。${runUrl ? `\n> 最近一次執行：${runUrl}` : ''}`;
+> 此議題由定期檢查（每 3 小時）自動維護：差異內容改變時更新內文並留言，差異全部消失後自動關閉。${runUrl ? `\n> 最近一次執行：${runUrl}` : ''}`;
 }
 
 function main(argv) {
@@ -99,7 +104,10 @@ function main(argv) {
   const open = JSON.parse(
     gh('issue', 'list', '--label', 'bc-compat', '--state', 'open', '--json', 'number,body', '--limit', '20'),
   );
-  const step = plan(summary, open);
+  const closed = JSON.parse(
+    gh('issue', 'list', '--label', 'bc-compat', '--state', 'closed', '--json', 'body', '--limit', '20'),
+  );
+  const step = plan(summary, open, closed);
 
   if (step.action === 'create' || step.action === 'update') {
     fs.writeFileSync(bodyFile, buildBody({ project, report, summary, detail, runUrl }));
@@ -129,9 +137,15 @@ function main(argv) {
   } else if (step.action === 'close') {
     for (const number of step.numbers) {
       gh('issue', 'comment', String(number), '--body', `BC 版本 ${version} 已與基準一致，自動關閉。`);
+      // 自動關閉時移除簽章，之後同樣的差異再出現才會重新通知。
+      const body = open.find((issue) => issue.number === number)?.body ?? '';
+      fs.writeFileSync(bodyFile, body.replace(SIGNATURE, 'bc-compat-resolved'));
+      gh('issue', 'edit', String(number), '--body-file', bodyFile);
       gh('issue', 'close', String(number));
       console.log(`差異已消失，已關閉 issue #${number}`);
     }
+  } else if (step.action === 'dismissed') {
+    console.log('相同差異的 issue 已被人工關閉，不重開。');
   } else if (step.action === 'unchanged') {
     console.log('差異與上次相同，不重複通知。');
   } else {

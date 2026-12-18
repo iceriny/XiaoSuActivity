@@ -7,7 +7,7 @@
 | 工作流程 | 觸發 | 內容 |
 |---|---|---|
 | `deploy.yml` Deploy to GitHub Pages | PR、push `main`、手動 | Node 24、`npm ci --ignore-scripts`、翻譯檢查、`npm run lint`、`npm run typecheck`、`npm test`、建置正式版與測試版；只有 main 的非 PR 執行會部署 Pages（`main/`、`dev/` 合併成同一次部署）。同一個 PR 有新提交時取消舊檢查，main 不中斷 |
-| `bc-compat.yml` BC compatibility | 每週一 09:07（台北時間）、手動 | 對照[程式碼鏡像](https://github.com/awdrrawd/Bondage-College-Mirror/tree/bondageclub)檢查 XSA 掛鉤的 BC 函式，見下方 |
+| `bc-compat.yml` BC compatibility | 每 3 小時（第 47 分，鏡像同步後 30 分鐘）、手動 | 對照[程式碼鏡像](https://github.com/awdrrawd/Bondage-College-Mirror/tree/bondageclub)檢查 XSA 掛鉤的 BC 函式，見下方 |
 | `security.yml` Security checks | PR、push `main`、每週一 10:45、手動 | `npm audit`（打包進插件的正式相依有 high 以上漏洞才失敗，開發工具只提醒）、CodeQL；PR 另有 dependency review |
 | `dependabot.yml` | 每週六 08:13（台北時間） | npm 與 GitHub Actions；minor／patch 合併成一個 PR，`bc-stubs` 與 major 升級各自獨立；新版本發布滿 7 天才提出（安全性更新不受影響） |
 
@@ -28,13 +28,14 @@
 
 ## BC 相容追蹤
 
-BC 平時就會合併各種修改，正式更新大約每月一次。每週檢查是**提前預警**：在正式更新前就知道哪些掛鉤需要注意，不必等更新後才急著檢查。
+BC 平時就會合併各種修改，正式更新大約每月一次。定期檢查是**提前預警**：在正式更新前就知道哪些掛鉤需要注意，不必等更新後才急著檢查。
 
 - 檢查內容：XSA 透過 `hookFunction`／`patchFunction` 掛鉤的每個 BC 函式是否還存在，以及函式內容的雜湊是否與 `tools/bc-compat-baseline.json` 相同（與 ModSDK 的 `originalHash` 同一演算法）。
 - 掛鉤是從 TypeScript 語法樹找出來的，註解掉的掛鉤不會被計入；名稱在執行期才組出的掛鉤無法檢查，會列為警告。
 - `Player.GetBlurLevel` 這類定義在其他函式內的成員，頂層找不到時改比對任何位置的同名函式，只用於偵測變動。
-- 有差異時開或更新一則 `bc-compat` issue（內容沒變不重複通知，差異消失自動關閉），不擋 PR 或部署。只有檢查本身出錯（結束碼 2）才讓工作流程失敗。
-- **BC 正式更新當天**：到 Actions → BC compatibility → Run workflow 手動跑一次。
+- 有差異時開或更新一則 `bc-compat` issue（內容沒變不重複通知，人工關閉的相同差異不重開，差異消失自動關閉），不擋 PR 或部署。只有檢查本身出錯（結束碼 2）才讓工作流程失敗。
+- 檢查只比對被掛鉤函式本身。直接呼叫但未掛鉤的函式、資料格式變更不在範圍內，改版時仍需人工檢視。
+- GitHub 排程可能延遲；fork 的排程需手動啟用，公開倉庫 60 天沒有活動會自動停用。
 
 ### 更新基準
 

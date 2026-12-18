@@ -197,20 +197,21 @@ export class ChatroomModule extends BaseModule {
         hookFunction("ChatRoomMessage", 51, (args, next) => {
             const msg = args[0];
             const type = msg.Type;
-            if (type === "Chat") {
+            if (type === "Chat" && typeof msg.Content === "string") {
                 const content = msg.Content;
                 const matchWord = L.get("Chatroom", "Prefix.reply");
                 if (content.startsWith(`🪧${matchWord}*>`)) {
                     const match = content.match(
-                        new RegExp(`^🪧${matchWord}\\*>(.+)<\\*(.+)`, "s")
+                        new RegExp(`^🪧${CommonRegEscape(matchWord)}\\*>(.+)<\\*(.+)`, "s")
                     );
                     conDebug({
                         name: "ChatRoomMessage 回复debug",
                         content: match,
                     });
                     if (match) {
+                        // match[1] 是對方訊息的原文，而 LocalMessage 會以 innerHTML 渲染
                         ChatRoomSendLocal(
-                            `·🪧·  ${matchWord}==>  ${match[1]}  ·🪧·`
+                            `·🪧·  ${ChatRoomHTMLEntities(matchWord)}==>  ${ChatRoomHTMLEntities(match[1])}  ·🪧·`
                         );
                         args[0].Content = match[2];
                     }
@@ -221,7 +222,8 @@ export class ChatroomModule extends BaseModule {
 
         hookFunction("ChatRoomMessageDisplay", 0, (args, next) => {
             const div = next(args) as any as HTMLDivElement;
-            if (window.AddChatRightClickEvent)
+            // 訊息被過濾或類型未知時 BC 回傳 null
+            if (div && window.AddChatRightClickEvent)
                 window.AddChatRightClickEvent(div);
             return div;
         });
@@ -842,7 +844,7 @@ export class ChatroomModule extends BaseModule {
             });
             this.isKaomojiMenuCloseEventListenerAdded = true;
         }
-        button.innerHTML = ":)";
+        button.textContent = ":)";
 
         this.KaomojiButton = button;
         document.body.appendChild(button);
@@ -987,7 +989,7 @@ export class ChatroomModule extends BaseModule {
             /** 获取菜单标题元素的索引key key为中文菜单的字符串在这里{@link menuTitleTextSet} */
 
             // 赋值菜单选择按钮的内容
-            menuTitleTextSet[key].innerHTML = L.get(
+            menuTitleTextSet[key].textContent = L.get(
                 "Chatroom",
                 `KaomojiTitle.${key}` as strKey<"Chatroom">
             );
@@ -1256,6 +1258,6 @@ export class ChatroomModule extends BaseModule {
         }
     }
     private static emojiClick(event: Event, emojiElement: HTMLDivElement) {
-        SendLocalMessage(`${emojiElement.innerText}`);
+        SendLocalMessage(ChatRoomHTMLEntities(emojiElement.innerText));
     }
 }

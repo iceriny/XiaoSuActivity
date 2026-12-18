@@ -298,7 +298,7 @@ export function main(argv) {
     const result = compare(baseline, current);
     const report = renderReport({ result, baseline, bc, hooked, commit });
     if (options.report) fs.writeFileSync(options.report, report);
-    console.log(options.json ? JSON.stringify({ gameVersion: bc.gameVersion, ...result }, null, 2) : report);
+    console.log(options.json ? JSON.stringify({ gameVersion: bc.gameVersion, baselineCommit: baseline.commit, ...result }, null, 2) : report);
     return result.drift ? 1 : 0;
 }
 

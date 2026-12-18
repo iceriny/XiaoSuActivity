@@ -85,3 +85,6 @@ interface emojiHandleEventData {
 	keyword: string;
 	emoji: unknown;
 }
+
+/** BC Scripts/Common.js；bc-stubs 尚未收錄 */
+declare function CommonRegEscape(input: string): string;

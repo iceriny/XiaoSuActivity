@@ -170,4 +170,10 @@ export const CHANGELOG: ChangeLogObj[] = [
         type: ChangeType.main,
         changes: ["修复了在长时间游戏时, 游戏卡顿的问题.Fixed the issue of game freezing during long gaming sessions."],
     },
+    {
+        version: "0.4.5",
+        description: "R135 相容與安全性修正.",
+        type: ChangeType.main,
+        changes: ["修正聊天回覆與五子棋訊息可被注入 HTML 的安全性問題.Fixed HTML injection through chat replies and chess messages."],
+    },
 ];

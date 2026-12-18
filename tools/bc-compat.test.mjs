@@ -84,6 +84,18 @@ test('the tracking issue is created, left alone, updated and closed at the right
     assert.deepEqual(plan(summarize({ changed: [], missing: [], added: [], stale: [] }), [{ number: 5, body: '' }]), { action: 'close', numbers: [5] });
 });
 
+test('a drift that someone closed by hand is not reopened, but a new baseline counts as new drift', () => {
+    const drift = { baselineCommit: 'a', missing: ['X'] };
+    const closed = [{ body: `<!-- bc-compat-sig:${summarize(drift).sig} -->` }];
+    assert.deepEqual(plan(summarize(drift), [], closed), { action: 'dismissed' });
+    assert.deepEqual(plan(summarize({ ...drift, baselineCommit: 'b' }), [], closed), { action: 'create' });
+});
+
+test('only the SDK wrappers use computed hook names, so no real hook escapes the check', () => {
+    const { dynamic } = collectHookedFunctions(path.join(root, 'src'), root);
+    assert.deepEqual(dynamic.map((where) => where.split(':')[0]), ['src/utils.ts', 'src/utils.ts']);
+});
+
 test('the committed baseline covers exactly the functions XSA hooks (update it whenever hooks are added or removed)', () => {
     assert.ok(fs.existsSync(DEFAULT_BASELINE), '找不到 tools/bc-compat-baseline.json；請執行 npm run check:bc -- --bc-dir <BC 原始碼> --update 並提交');
     const baseline = JSON.parse(fs.readFileSync(DEFAULT_BASELINE, 'utf8'));
@@ -92,9 +104,9 @@ test('the committed baseline covers exactly the functions XSA hooks (update it w
     assert.deepEqual(recorded, hooked, '掛鉤清單與基準不同；請執行 npm run check:bc -- --bc-dir <BC 原始碼> --update 並提交');
 });
 
-test('the weekly workflow runs these scripts through the shared workflow', () => {
+test('the scheduled workflow runs every 3 hours through the shared workflow', () => {
     const workflow = fs.readFileSync(path.join(root, '.github/workflows/bc-compat.yml'), 'utf8');
-    assert.ok(workflow.includes('schedule:'));
+    assert.ok(workflow.includes("cron: '47 */3 * * *'"));
     assert.ok(workflow.includes('tools/check-bc-compat.mjs'));
     assert.ok(workflow.includes('tools/bc-compat-issue.mjs'));
 });
