@@ -32,7 +32,7 @@ jobs:
           cache: npm
       # --ignore-scripts：安裝時不執行相依套件的 lifecycle script，audit 不需要它們。
       - run: npm ci --ignore-scripts
-      # 打包進插件的正式相依（bondage-club-mod-sdk、fuse.js、lz-string 等）有 high 以上漏洞就失敗。
+      # 打包進插件的正式相依（fuse.js、lz-string 等）有 high 以上漏洞就失敗。
       - run: npm audit --omit=dev --audit-level=high
       # 開發工具的漏洞只提醒，不擋發布；修補交給 Dependabot。
       - run: npm audit --audit-level=high

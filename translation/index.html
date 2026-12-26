@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>XiaoSuActivity Translation Studio</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: rgba(20, 28, 50, .86);
+      --panel-2: #18213a;
+      --line: #2a385d;
+      --text: #e8ecf8;
+      --muted: #93a2c8;
+      --accent: #8b7cf6;
+      --accent-2: #52d6c7;
+      --warn: #ffbd69;
+      --danger: #ff7285;
+      --ok: #70dfa3;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .28);
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font: 14px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(139,124,246,.18), transparent 31rem),
+        radial-gradient(circle at 88% 8%, rgba(82,214,199,.12), transparent 27rem),
+        var(--bg);
+    }
+    button, input, select, textarea { font: inherit; }
+    button, select, input { min-height: 40px; }
+    button {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--panel-2);
+      cursor: pointer;
+      padding: 0 14px;
+      transition: border-color .15s, transform .15s, background .15s;
+    }
+    button:hover { border-color: var(--accent); background: #202b4a; }
+    button:active { transform: translateY(1px); }
+    button.primary { border-color: transparent; background: linear-gradient(135deg, var(--accent), #7060e8); font-weight: 700; }
+    button.primary:hover { background: linear-gradient(135deg, #9a8df8, #7868ec); }
+    button:disabled { cursor: wait; opacity: .55; }
+    input, select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      background: #0f172c;
+      padding: 0 12px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,124,246,.14); }
+    .shell { width: min(1500px, calc(100% - 32px)); margin: 0 auto; padding: 38px 0 60px; }
+    header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+    .eyebrow { color: var(--accent-2); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 5px 0 4px; font-size: clamp(27px, 4vw, 43px); line-height: 1.1; letter-spacing: -.035em; }
+    .subtitle { margin: 0; color: var(--muted); }
+    .ui-language { display: grid; gap: 5px; min-width: 170px; }
+    .ui-language label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .card { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: var(--shadow); backdrop-filter: blur(16px); }
+    .status { height: 40px; align-self: start; display: flex; align-items: center; justify-content: flex-end; color: var(--muted); min-width: 180px; }
+    .status.ok { color: var(--ok); }
+    .status.error { color: var(--danger); }
+    .workspace { margin-top: 18px; overflow: hidden; }
+    .toolbar { padding: 16px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .field { display: grid; gap: 5px; }
+    .field label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .field.grow { flex: 1 1 240px; }
+    #search { width: 100%; }
+    .lang-select { min-width: 150px; }
+    .toolbar-actions { display: flex; gap: 8px; margin-left: auto; }
+    .summary { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .metric { min-height: 46px; padding: 9px 14px; border-right: 1px solid var(--line); display: flex; align-items: baseline; gap: 8px; }
+    .metric:last-child { border-right: 0; }
+    .metric strong { font-size: 18px; line-height: 1.2; }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .progress { height: 4px; background: #0e162a; }
+    .progress > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s; }
+    .table-head, .entry { display: grid; grid-template-columns: minmax(170px, .55fr) minmax(260px, 1fr) minmax(260px, 1fr) 54px; }
+    .table-head { position: sticky; top: 0; z-index: 2; color: var(--muted); background: #111a30; border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .table-head > div { padding: 10px 14px; }
+    #entries { max-height: min(68vh, 830px); overflow: auto; }
+    .entry { border-bottom: 1px solid rgba(42,56,93,.72); align-items: stretch; }
+    .entry:last-child { border-bottom: 0; }
+    .entry:hover { background: rgba(139,124,246,.035); }
+    .cell { padding: 12px 14px; border-right: 1px solid rgba(42,56,93,.58); min-width: 0; }
+    .key { color: #c7d1ec; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+    .key small { display: block; margin-top: 6px; color: var(--danger); font-family: inherit; }
+    textarea { width: 100%; min-height: 72px; resize: vertical; border: 1px solid transparent; border-radius: 8px; color: var(--text); background: transparent; padding: 8px; outline: none; line-height: 1.45; }
+    textarea.source { color: #bdc7df; }
+    textarea.target { background: rgba(8,14,29,.55); border-color: rgba(42,56,93,.7); }
+    textarea.invalid { border-color: var(--danger); background: rgba(255,114,133,.055); }
+    .state { display: grid; place-items: center; color: var(--muted); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px rgba(112,223,163,.1); }
+    .dot.missing { background: var(--warn); box-shadow: 0 0 0 4px rgba(255,189,105,.1); }
+    .dot.same { background: #7da8ff; box-shadow: 0 0 0 4px rgba(125,168,255,.1); }
+    .dot.invalid { background: var(--danger); box-shadow: 0 0 0 4px rgba(255,114,133,.1); }
+    .empty { padding: 70px 24px; text-align: center; color: var(--muted); }
+    .empty strong { display: block; color: var(--text); font-size: 18px; margin-bottom: 5px; }
+    .pager { min-height: 54px; padding: 8px 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); }
+    .pager-actions { display: flex; align-items: center; gap: 8px; }
+    .pager button { min-height: 34px; padding: 0 11px; }
+    .pager button:disabled { cursor: default; opacity: .35; }
+    .new-lang { display: flex; gap: 6px; }
+    #newLang { width: 72px; text-transform: uppercase; }
+    @media (max-width: 900px) {
+      .shell { width: min(100% - 20px, 1500px); padding-top: 22px; }
+      header { align-items: flex-start; flex-direction: column; }
+      .status { justify-content: flex-start; min-width: 0; }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+      .metric:nth-child(2) { border-right: 0; }
+      .metric:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .table-head { display: none; }
+      .entry { grid-template-columns: 1fr; padding: 12px; }
+      .cell { border: 0; padding: 6px; }
+      .cell::before { content: attr(data-label); display: block; margin-bottom: 4px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+      .state { display: none; }
+      #entries { max-height: none; }
+      .pager { position: sticky; bottom: 0; background: #111a30; }
+    }
+    .guide { padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; }
+    .guide ol { margin: 0; padding-left: 20px; color: var(--muted); }
+    a { color: var(--accent-2); }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <div class="eyebrow">XiaoSuActivity</div>
+        <h1>XSA Translation Studio</h1>
+        <p class="subtitle" data-ui="subtitle"></p>
+      </div>
+      <div class="ui-language"><label for="uiLanguage" data-ui="interfaceLanguage"></label><select id="uiLanguage"></select></div>
+    </header>
+
+    <section class="card guide">
+      <ol>
+        <li data-ui="step1"></li>
+        <li data-ui="step2"></li>
+        <li data-ui="step3"></li>
+      </ol>
+      <div>
+        <div id="status" class="status" role="status"></div>
+        <a href="https://github.com/awdrrawd/XiaoSuActivity/tree/main/translation" target="_blank" rel="noopener">github.com/awdrrawd/XiaoSuActivity</a>
+      </div>
+    </section>
+
+    <section class="card workspace">
+      <div class="toolbar">
+        <div class="field">
+          <label for="namespace" data-ui="namespace"></label>
+          <select id="namespace" class="lang-select">
+            <option value="" data-ui="all"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sourceLang" data-ui="sourceLanguage"></label>
+          <select id="sourceLang" class="lang-select"></select>
+        </div>
+        <div class="field">
+          <label for="targetLang" data-ui="targetLanguage"></label>
+          <select id="targetLang" class="lang-select"></select>
+        </div>
+        <div class="field grow">
+          <label for="search" data-ui="searchFilter"></label>
+          <input id="search" data-ui-placeholder="searchPlaceholder">
+        </div>
+        <div class="field">
+          <label for="filter" data-ui="show"></label>
+          <select id="filter">
+            <option value="all" data-ui="all"></option>
+            <option value="missing" data-ui="blankMissing"></option>
+            <option value="same" data-ui="possiblyMissing"></option>
+            <option value="invalid" data-ui="placeholderIssues"></option>
+            <option value="done" data-ui="completed"></option>
+          </select>
+        </div>
+        <div class="toolbar-actions">
+          <button id="downloadBtn" data-ui="download" disabled></button>
+          <button id="githubBtn" class="primary" data-ui="openGithub" disabled></button>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="metric"><strong id="totalCount">0</strong><span data-ui="sourceStrings"></span></div>
+        <div class="metric"><strong id="doneCount">0</strong><span data-ui="translated"></span></div>
+        <div class="metric"><strong id="missingCount">0</strong><span data-ui="untranslated"></span></div>
+        <div class="metric"><strong id="issueCount">0</strong><span data-ui="placeholderIssues"></span></div>
+      </div>
+      <div class="progress"><i id="progressBar"></i></div>
+      <div class="table-head"><div>Key</div><div id="sourceHead"></div><div id="targetHead"></div><div data-ui="status"></div></div>
+      <div id="entries"></div>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+
+    // 每個語言一個檔案：translation/XX.json，內部以分類分組。新增語言需同時修改 src/localization.ts。
+    const REPO = 'awdrrawd/XiaoSuActivity';
+    const LANGS = { EN: 'English', TW: '繁體中文', CN: '简体中文', DE: 'Deutsch', FR: 'Français', RU: 'Русский', UA: 'Українська' };
+    // Pages 上直接讀 main 分支（避免部署延遲造成覆蓋掉剛合併的內容）；本機預覽讀同資料夾的檔案。
+    const BASES = location.hostname.endsWith('.github.io')
+      ? [`https://raw.githubusercontent.com/${REPO}/main/translation/`, './']
+      : ['./'];
+
+    const UI_STRINGS = {
+      EN: {"interfaceLanguage": "Interface language", "sourceLanguage": "Source language", "targetLanguage": "Target language", "searchFilter": "Search & filter", "searchPlaceholder": "Search key or text…", "show": "Show", "all": "All", "blankMissing": "Blank translations", "possiblyMissing": "Possibly untranslated (same as source)", "placeholderIssues": "Placeholder issues", "completed": "Completed", "sourceStrings": "source strings", "translated": "translated", "untranslated": "untranslated", "source": "Source", "target": "Target", "status": "Status", "noMatches": "No matching entries", "shouldKeep": "Keep: {tokens}", "noPlaceholder": "no placeholders", "subtitle": "Edit XiaoSuActivity translations and submit a pull request.", "namespace": "Section", "step1": "Pick a target language and section, then edit the entries.", "step2": "Press “Copy & open GitHub”, select all in the GitHub editor and paste.", "step3": "Choose “Propose changes” to open a pull request (GitHub forks the repo for you if needed).", "download": "Download JSON", "openGithub": "Copy & open GitHub", "loading": "Loading…", "loaded": "Loaded", "loadFailed": "Load failed: {error}", "copied": "Copied. Paste over {file}", "copyFailed": "Copy failed. Use Download JSON for {file}", "confirmBad": "{count} entries are blank or have placeholder problems, so the checks will fail. Continue?"},
+      TW: {"interfaceLanguage": "介面語言", "sourceLanguage": "來源語言", "targetLanguage": "目標語言", "searchFilter": "搜尋與篩選", "searchPlaceholder": "搜尋 key 或文本…", "show": "顯示", "all": "全部", "blankMissing": "空白未翻譯", "possiblyMissing": "疑似未翻譯（與來源相同）", "placeholderIssues": "佔位符問題", "completed": "已完成", "sourceStrings": "來源字串", "translated": "已翻譯", "untranslated": "尚未翻譯", "source": "來源", "target": "目標", "status": "狀態", "noMatches": "沒有符合條件的項目", "shouldKeep": "應保留：{tokens}", "noPlaceholder": "無佔位符", "subtitle": "修改 XiaoSuActivity 翻譯，並提交 Pull Request。", "namespace": "分類", "step1": "選擇目標語言與分類，直接修改內容。", "step2": "按「複製並開啟 GitHub」，在 GitHub 編輯器全選後貼上。", "step3": "按「Propose changes」提交 PR（沒有權限時 GitHub 會自動幫你 fork）。", "download": "下載 JSON", "openGithub": "複製並開啟 GitHub", "loading": "載入中…", "loaded": "已載入", "loadFailed": "載入失敗：{error}", "copied": "已複製，請貼上覆蓋 {file}", "copyFailed": "複製失敗，請用「下載 JSON」取得 {file}", "confirmBad": "有 {count} 筆空白或佔位符問題，自動檢查會不通過。仍要繼續？"},
+      CN: {"interfaceLanguage": "界面语言", "sourceLanguage": "源语言", "targetLanguage": "目标语言", "searchFilter": "搜索与筛选", "searchPlaceholder": "搜索 key 或文本…", "show": "显示", "all": "全部", "blankMissing": "空白未翻译", "possiblyMissing": "疑似未翻译（与源文相同）", "placeholderIssues": "占位符问题", "completed": "已完成", "sourceStrings": "源字符串", "translated": "已翻译", "untranslated": "未翻译", "source": "源文", "target": "译文", "status": "状态", "noMatches": "没有符合条件的项目", "shouldKeep": "应保留：{tokens}", "noPlaceholder": "无占位符", "subtitle": "修改 XiaoSuActivity 翻译，并提交 Pull Request。", "namespace": "分类", "step1": "选择目标语言与分类，直接修改内容。", "step2": "点击“复制并打开 GitHub”，在 GitHub 编辑器全选后粘贴。", "step3": "点击“Propose changes”提交 PR（没有权限时 GitHub 会自动帮你 fork）。", "download": "下载 JSON", "openGithub": "复制并打开 GitHub", "loading": "加载中…", "loaded": "已加载", "loadFailed": "加载失败：{error}", "copied": "已复制，请粘贴覆盖 {file}", "copyFailed": "复制失败，请用“下载 JSON”获取 {file}", "confirmBad": "有 {count} 项空白或占位符问题，自动检查会不通过。仍要继续？"},
+      DE: {"interfaceLanguage": "Oberflächensprache", "sourceLanguage": "Ausgangssprache", "targetLanguage": "Zielsprache", "searchFilter": "Suchen & filtern", "searchPlaceholder": "Key oder Text suchen…", "show": "Anzeigen", "all": "Alle", "blankMissing": "Leere Übersetzungen", "possiblyMissing": "Möglicherweise unübersetzt", "placeholderIssues": "Platzhalterfehler", "completed": "Fertig", "sourceStrings": "Quelltexte", "translated": "übersetzt", "untranslated": "offen", "source": "Quelle", "target": "Übersetzung", "status": "Status", "noMatches": "Keine passenden Einträge", "shouldKeep": "Beibehalten: {tokens}", "noPlaceholder": "keine", "subtitle": "XiaoSuActivity-Übersetzungen bearbeiten und als Pull Request einreichen.", "namespace": "Bereich", "step1": "Zielsprache und Bereich wählen, dann Einträge bearbeiten.", "step2": "„Kopieren & GitHub öffnen“ drücken, im GitHub-Editor alles markieren und einfügen.", "step3": "Mit „Propose changes“ einen Pull Request erstellen (GitHub legt bei Bedarf einen Fork an).", "download": "JSON herunterladen", "openGithub": "Kopieren & GitHub öffnen", "loading": "Wird geladen…", "loaded": "Geladen", "loadFailed": "Laden fehlgeschlagen: {error}", "copied": "Kopiert. {file} damit überschreiben", "copyFailed": "Kopieren fehlgeschlagen. {file} per JSON-Download holen", "confirmBad": "{count} Einträge sind leer oder haben Platzhalterfehler; die Prüfung wird fehlschlagen. Fortfahren?"},
+      FR: {"interfaceLanguage": "Langue de l’interface", "sourceLanguage": "Langue source", "targetLanguage": "Langue cible", "searchFilter": "Rechercher et filtrer", "searchPlaceholder": "Rechercher une clé ou un texte…", "show": "Afficher", "all": "Tout", "blankMissing": "Traductions vides", "possiblyMissing": "Peut-être non traduit", "placeholderIssues": "Problèmes de variables", "completed": "Terminé", "sourceStrings": "textes source", "translated": "traduits", "untranslated": "non traduits", "source": "Source", "target": "Traduction", "status": "État", "noMatches": "Aucune entrée correspondante", "shouldKeep": "À conserver : {tokens}", "noPlaceholder": "aucune variable", "subtitle": "Modifiez les traductions de XiaoSuActivity puis proposez une pull request.", "namespace": "Section", "step1": "Choisissez une langue cible et une section, puis modifiez les entrées.", "step2": "Cliquez sur « Copier et ouvrir GitHub », sélectionnez tout dans l’éditeur et collez.", "step3": "Choisissez « Propose changes » pour ouvrir une pull request (GitHub crée un fork si nécessaire).", "download": "Télécharger JSON", "openGithub": "Copier et ouvrir GitHub", "loading": "Chargement…", "loaded": "Chargé", "loadFailed": "Échec du chargement : {error}", "copied": "Copié. Collez par-dessus {file}", "copyFailed": "Échec de la copie. Téléchargez le JSON pour {file}", "confirmBad": "{count} entrées sont vides ou ont des problèmes de variables ; la vérification échouera. Continuer ?"},
+      RU: {"interfaceLanguage": "Язык интерфейса", "sourceLanguage": "Исходный язык", "targetLanguage": "Целевой язык", "searchFilter": "Поиск и фильтр", "searchPlaceholder": "Поиск ключа или текста…", "show": "Показать", "all": "Все", "blankMissing": "Пустые переводы", "possiblyMissing": "Возможно не переведено", "placeholderIssues": "Ошибки плейсхолдеров", "completed": "Готово", "sourceStrings": "исходных строк", "translated": "переведено", "untranslated": "не переведено", "source": "Источник", "target": "Перевод", "status": "Статус", "noMatches": "Совпадений нет", "shouldKeep": "Сохранить: {tokens}", "noPlaceholder": "нет", "subtitle": "Редактируйте переводы XiaoSuActivity и отправляйте pull request.", "namespace": "Раздел", "step1": "Выберите язык перевода и раздел, затем измените строки.", "step2": "Нажмите «Скопировать и открыть GitHub», выделите всё в редакторе и вставьте.", "step3": "Нажмите «Propose changes», чтобы создать pull request (при необходимости GitHub сделает форк).", "download": "Скачать JSON", "openGithub": "Скопировать и открыть GitHub", "loading": "Загрузка…", "loaded": "Загружено", "loadFailed": "Ошибка загрузки: {error}", "copied": "Скопировано. Замените содержимое {file}", "copyFailed": "Не удалось скопировать. Скачайте JSON для {file}", "confirmBad": "Пустых строк или ошибок подстановки: {count}. Проверка не пройдёт. Продолжить?"},
+      UA: {"interfaceLanguage": "Мова інтерфейсу", "sourceLanguage": "Вихідна мова", "targetLanguage": "Цільова мова", "searchFilter": "Пошук і фільтр", "searchPlaceholder": "Пошук ключа або тексту…", "show": "Показати", "all": "Усі", "blankMissing": "Порожні переклади", "possiblyMissing": "Можливо не перекладено", "placeholderIssues": "Помилки заповнювачів", "completed": "Готово", "sourceStrings": "вихідних рядків", "translated": "перекладено", "untranslated": "не перекладено", "source": "Джерело", "target": "Переклад", "status": "Стан", "noMatches": "Збігів немає", "shouldKeep": "Зберегти: {tokens}", "noPlaceholder": "немає", "subtitle": "Редагуйте переклади XiaoSuActivity та надсилайте pull request.", "namespace": "Розділ", "step1": "Виберіть мову перекладу й розділ, потім змініть рядки.", "step2": "Натисніть «Скопіювати й відкрити GitHub», виділіть усе в редакторі та вставте.", "step3": "Натисніть «Propose changes», щоб створити pull request (за потреби GitHub зробить форк).", "download": "Завантажити JSON", "openGithub": "Скопіювати й відкрити GitHub", "loading": "Завантаження…", "loaded": "Завантажено", "loadFailed": "Помилка завантаження: {error}", "copied": "Скопійовано. Замініть вміст {file}", "copyFailed": "Не вдалося скопіювати. Завантажте JSON для {file}", "confirmBad": "Порожніх рядків або помилок підстановки: {count}. Перевірка не пройде. Продовжити?"},
+    };
+
+    const $ = id => document.getElementById(id);
+    const data = {};          // data[lang][section][key]
+    const original = {};      // 載入時的副本，作為佔位符基準
+    const dirty = new Set();  // 改過的語言
+    let ui = 'EN';
+
+    const tr = (key, vars = {}) => Object.entries(vars).reduce(
+      (text, [name, value]) => text.split(`{${name}}`).join(String(value)), UI_STRINGS[ui][key] ?? key);
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,
+      ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+
+    function setStatus(key, vars, kind = '') {
+      $('status').textContent = tr(key, vars);
+      $('status').className = `status ${kind}`.trim();
+    }
+
+    function detectUiLanguage() {
+      try {
+        const saved = localStorage.getItem('xsaTranslation.uiLanguage');
+        if (UI_STRINGS[saved]) return saved;
+      } catch (_) {}
+      const raw = String(navigator.language || 'en').toLowerCase();
+      if (raw.startsWith('zh')) return /cn|hans|sg/.test(raw) ? 'CN' : 'TW';
+      return { de: 'DE', fr: 'FR', ru: 'RU', uk: 'UA' }[raw.split('-')[0]] || 'EN';
+    }
+
+    function applyUiLanguage(code) {
+      ui = code;
+      document.documentElement.lang = { TW: 'zh-Hant', CN: 'zh-Hans', UA: 'uk' }[ui] || ui.toLowerCase();
+      document.querySelectorAll('[data-ui]').forEach(el => { el.textContent = tr(el.dataset.ui); });
+      document.querySelectorAll('[data-ui-placeholder]').forEach(el => { el.placeholder = tr(el.dataset.uiPlaceholder); });
+      render();
+    }
+
+    async function fetchTable(lang) {
+      let error;
+      for (const base of BASES) {
+        try {
+          const response = await fetch(`${base}${lang}.json`, { cache: 'no-store' });
+          if (!response.ok) throw new Error(`${lang}.json: HTTP ${response.status}`);
+          return await response.json();
+        } catch (e) { error = e; }
+      }
+      throw error;
+    }
+
+    const current = () => {
+      const source = $('sourceLang').value, target = $('targetLang').value;
+      return { source, target, from: data[source], to: data[target] };
+    };
+
+    // 與 tools/validate-translations.mjs 相同：TW／CN 以 CN 為基準，其他以 EN 為基準。
+    const placeholders = text => (String(text).match(/\{\d+\}|<\/?span(?:\s[^>]*)?>/g) ?? []).sort();
+    const reference = target => original[target === 'TW' || target === 'CN' ? 'CN' : 'EN'];
+
+    // 略過註解鍵（~~）、分詞用語言代碼，以及各語言原本就留空的字串。
+    function entries() {
+      if (!original.EN) return [];
+      const only = $('namespace').value;
+      return Object.entries(original.EN).flatMap(([section, values]) => (only && only !== section) ? [] :
+        Object.keys(values)
+          .filter(key => !key.includes('~~') && !(section === 'Other' && (key === 'cn' || key === 'en')))
+          .filter(key => values[key] !== '' || original.CN[section]?.[key])
+          .map(key => [section, key]));
+    }
+
+    function statusOf(section, key) {
+      const { from, to, source, target } = current();
+      const value = String(to[section]?.[key] ?? '');
+      const base = String(reference(target)[section]?.[key] ?? '');
+      if (!value.trim()) return { status: base ? 'missing' : 'done', issue: '' };
+      const expected = placeholders(base);
+      if (JSON.stringify(expected) !== JSON.stringify(placeholders(value))) {
+        return { status: 'invalid', issue: tr('shouldKeep', { tokens: expected.join(' ') || tr('noPlaceholder') }) };
+      }
+      return { status: source !== target && from[section]?.[key] === value ? 'same' : 'done', issue: '' };
+    }
+
+    function updateMetrics() {
+      const all = entries().map(([section, key]) => statusOf(section, key).status);
+      const missing = all.filter(s => s === 'missing').length;
+      $('totalCount').textContent = all.length;
+      $('doneCount').textContent = all.length - missing;
+      $('missingCount').textContent = missing;
+      $('issueCount').textContent = all.filter(s => s === 'invalid').length;
+      $('progressBar').style.width = `${all.length ? (all.length - missing) / all.length * 100 : 0}%`;
+    }
+
+    function render() {
+      const { source, target, from, to } = current();
+      $('sourceHead').textContent = `${tr('source')} · ${source}`;
+      $('targetHead').textContent = `${tr('target')} · ${target}`;
+      if (!from || !to) return;
+      const query = $('search').value.trim().toLocaleLowerCase();
+      const mode = $('filter').value;
+      const rows = entries().flatMap(([section, key]) => {
+        const { status, issue } = statusOf(section, key);
+        const source_ = from[section]?.[key] ?? '', value = to[section]?.[key] ?? '';
+        const text = `${section}.${key}\n${source_}\n${value}`.toLocaleLowerCase();
+        if ((mode !== 'all' && status !== mode) || (query && !text.includes(query))) return [];
+        return [`<article class="entry" data-section="${escapeHtml(section)}" data-key="${escapeHtml(key)}">
+          <div class="cell key" data-label="Key">${escapeHtml(`${section}.${key}`)}<small>${escapeHtml(issue)}</small></div>
+          <div class="cell" data-label="${escapeHtml(tr('source'))}"><textarea class="source" readonly>${escapeHtml(source_)}</textarea></div>
+          <div class="cell" data-label="${escapeHtml(tr('target'))}"><textarea class="target ${issue ? 'invalid' : ''}" spellcheck="false">${escapeHtml(value)}</textarea></div>
+          <div class="cell state"><i class="dot ${status}"></i></div>
+        </article>`];
+      });
+      $('entries').innerHTML = rows.join('') || `<div class="empty"><strong>${escapeHtml(tr('noMatches'))}</strong></div>`;
+      updateMetrics();
+    }
+
+    $('entries').addEventListener('input', event => {
+      const box = event.target.closest('textarea.target');
+      if (!box) return;
+      const article = box.closest('.entry');
+      const { section, key } = article.dataset;
+      const { target, to } = current();
+      (to[section] ??= {})[key] = box.value;
+      dirty.add(target);
+      const { status, issue } = statusOf(section, key);
+      box.classList.toggle('invalid', !!issue);
+      article.querySelector('.key small').textContent = issue;
+      article.querySelector('.dot').className = `dot ${status}`;
+      updateMetrics();
+    });
+
+    // 保留目標檔原本的順序與未顯示的鍵、4 空格縮排，diff 只會出現改過的行。
+    function toJson() {
+      const out = structuredClone(current().to);
+      for (const [section, values] of Object.entries(original.EN)) {
+        out[section] ??= {};
+        for (const key of Object.keys(values)) out[section][key] ??= '';
+      }
+      return JSON.stringify(out, null, 4) + '\n';
+    }
+
+    function download() {
+      const { target } = current();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([toJson()], { type: 'application/json;charset=utf-8' }));
+      link.download = `${target}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    function openGithub() {
+      const { target } = current();
+      const only = $('namespace').value;
+      $('namespace').value = '';   // 檢查整個檔案，不只目前分類
+      const bad = entries().filter(([s, k]) => ['missing', 'invalid'].includes(statusOf(s, k).status)).length;
+      $('namespace').value = only;
+      if (bad && !confirm(tr('confirmBad', { count: bad }))) return;
+      const path = `translation/${target}.json`;
+      // 先寫剪貼簿再開分頁（兩者都需在同一次點擊內呼叫）。
+      const copied = navigator.clipboard ? navigator.clipboard.writeText(toJson()) : Promise.reject(new Error('clipboard'));
+      window.open(`https://github.com/${REPO}/edit/main/${path}`, '_blank', 'noopener');
+      copied.then(() => setStatus('copied', { file: path }, 'ok'), () => setStatus('copyFailed', { file: path }, 'error'));
+    }
+
+    // TW 預設對照 CN，其他對照 EN。
+    const pickSource = () => { $('sourceLang').value = $('targetLang').value === 'TW' ? 'CN' : 'EN'; };
+
+    async function init() {
+      const options = Object.entries(LANGS).map(([code, name]) => `<option value="${code}">${code} · ${name}</option>`).join('');
+      $('sourceLang').innerHTML = options;
+      $('targetLang').innerHTML = options;
+      $('uiLanguage').innerHTML = Object.entries(LANGS).map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
+      const detected = detectUiLanguage();
+      $('uiLanguage').value = detected;
+      $('targetLang').value = detected === 'EN' ? 'TW' : detected;
+      pickSource();
+      applyUiLanguage(detected);
+      setStatus('loading');
+      try {
+        await Promise.all(Object.keys(LANGS).map(async lang => {
+          data[lang] = await fetchTable(lang);
+          original[lang] = structuredClone(data[lang]);
+        }));
+        for (const section of Object.keys(original.EN)) $('namespace').add(new Option(section, section));
+        $('githubBtn').disabled = $('downloadBtn').disabled = false;
+        setStatus('loaded', {}, 'ok');
+        render();
+      } catch (error) {
+        setStatus('loadFailed', { error: error.message }, 'error');
+      }
+    }
+
+    $('uiLanguage').addEventListener('change', event => {
+      try { localStorage.setItem('xsaTranslation.uiLanguage', event.target.value); } catch (_) {}
+      applyUiLanguage(event.target.value);
+      if (original.EN) setStatus('loaded', {}, 'ok');
+    });
+    $('targetLang').addEventListener('change', pickSource);
+    for (const id of ['namespace', 'sourceLang', 'targetLang', 'filter']) $(id).addEventListener('change', render);
+    $('search').addEventListener('input', render);
+    $('downloadBtn').addEventListener('click', download);
+    $('githubBtn').addEventListener('click', openGithub);
+    window.addEventListener('beforeunload', event => { if (dirty.size) event.preventDefault(); });
+    init();
+  </script>
+</body>
+</html>

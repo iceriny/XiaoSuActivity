@@ -1,5 +1,3 @@
-import bcModSDKRef from "bondage-club-mod-sdk";
-import { PatchHook, GetDotedPathType } from "bondage-club-mod-sdk";
 import { MODULES } from "Modules/ModulesDict";
 import { CHANGELOG, ChangeType } from "changeLogData";
 
@@ -14,10 +12,11 @@ export const EmojiWorkerRef = `${RealRef}emojiWorkers.js`;
 
 
 //   VVVVVVVVVVVVVVVVVVVVVVVVVVVVV  ----SDK----  VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV    //
-export let bcModSDK: ReturnType<typeof bcModSDKRef.registerMod>;
+// bcModSdk 是遊戲本體提供的全域變數（Scripts/lib/bcmodsdk.min.js），型別見 declaration/bcmodsdk.d.ts
+export let bcModSDK: ModSDKModAPI;
 export function registerSDK() {
     if (bcModSDK) return;
-    bcModSDK = bcModSDKRef.registerMod({
+    bcModSDK = bcModSdk.registerMod({
     name: "XiaoSuActivity",
     fullName: "XiaoSu's Activity Expand",
     version: XSActivity_VERSION.startsWith("v") ? XSActivity_VERSION.slice(1) : XSActivity_VERSION,

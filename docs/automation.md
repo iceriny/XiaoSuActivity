@@ -63,9 +63,7 @@ CI 建置曾報 `Expected ')', got 'as'`（或 `Expected a semicolon`），一�
 
 本機建置之前一直正常，是因為 `rollup-plugin-typescript2` 的轉譯快取存在系統暫存資料夾（不在 `node_modules`，不受 `npm ci`／`npm install` 清除影響），長期沿用舊的轉譯結果；GitHub Actions 的全新環境沒有這份快取，一律會踩到。
 
-**修法**：在 `package.json` 的 `overrides` 只把 `rollup-plugin-typescript2` 底下 `@rollup/pluginutils` 用到的 `picomatch` 固定在 `2.3.1`，讓 `npm audit fix` 不會再把這一條升上去。範圍刻意縮小：其他套件（例如要求 `picomatch ^4` 的 `@rollup/pluginutils@5`、`tinyglobby`）仍使用各自需要的版本，不會被強制降版。`npm audit` 仍可能對 2.3.1 顯示警報，但 `picomatch` 只在建置工具鏈的 devDependencies，不會進入發布的 `XSActivity.js`，風險有限。等 `rollup-plugin-typescript2` 或其依賴的 `@rollup/pluginutils` 更新到能相容新版 `picomatch` 後，再移除這個 override。改動 override 後可用 `npm ls picomatch` 確認各套件解析到的版本。
-
-另一個更乾淨但改動較大的做法：在 `rollup.config.mjs`、`rollup.dev.config.mjs` 呼叫 `typescript(...)` 時明確傳入 `include: ["**/*.ts"]`，繞開有問題的預設 pattern，不需要鎖住 `picomatch` 版本；但這份專案目前採用鎖版本的做法，尚未測過這個替代方案。
+**修法**：在 `rollup.shared.mjs` 呼叫 `typescript(...)` 時明確傳入 `include: ["**/*.ts"]` 與 `exclude: ["**/*.d.ts"]`，不使用插件預設的 pattern。`picomatch` 因此可以使用已修補漏洞的版本，不需要在 `overrides` 鎖版本。
 
 為了不讓類似問題再偽裝成語法錯誤，CI 另外獨立執行 `npm run lint` 與 `npm run typecheck`（`tsc --noEmit`），型別或語法問題會在自己的步驟顯示。
 

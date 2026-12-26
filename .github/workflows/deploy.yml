@@ -63,7 +63,7 @@ jobs:
           npm run build
           cp userLoad.user.js dist/
           cp css/* dist/
-          cp translation/* dist/
+          cp translation/*.json dist/
           mkdir -p _site
           mv dist _site/main
 
@@ -72,8 +72,14 @@ jobs:
           npm run dev
           cp userLoad_dev.user.js dist/dev/
           cp css/* dist/dev/
-          cp translation/* dist/dev/
+          cp translation/*.json dist/dev/
           mv dist/dev _site/dev
+
+      # 翻譯工具頁面：https://<owner>.github.io/XiaoSuActivity/translation/
+      - name: Build translation page
+        run: |
+          mkdir -p _site/translation
+          cp translation/index.html translation/*.json _site/translation/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

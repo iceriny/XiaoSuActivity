@@ -41,7 +41,8 @@ export function createConfig({ debug, mainFile, workerFile = null, terserOptions
         plugins: [
             progress({ clearLine: true }),
             resolve({ browser: true }),
-            typescript({ tsconfig: "./tsconfig.json", inlineSources: true }), // 使用 TypeScript 插件
+            // include／exclude 明確指定：插件預設的 `+(|x)` pattern 在 picomatch 2.3.2 之後比對不到 .ts
+            typescript({ tsconfig: "./tsconfig.json", inlineSources: true, include: ["**/*.ts"], exclude: ["**/*.d.ts"] }),
             commonjs(),
             json(),
         ],

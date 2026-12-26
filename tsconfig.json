@@ -23,7 +23,6 @@
     },
     "include": [
         "./node_modules/bc-stubs/bc/**/*.d.ts",
-        "./node_modules/bondage-club-mod-sdk/dist/bcmodsdk.d.ts",
         "./src/**/*"
     ],
     "exclude": [
